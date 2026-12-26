@@ -80,8 +80,8 @@
     }
 
     function drawCover(ctx, source, dw, dh) {
-      const sw = source.videoWidth || source.width || 0;
-      const sh = source.videoHeight || source.height || 0;
+      const sw = source.videoWidth || source.displayWidth || source.codedWidth || source.width || 0;
+      const sh = source.videoHeight || source.displayHeight || source.codedHeight || source.height || 0;
       if (!sw || !sh) return;
       const scale = Math.max(dw / sw, dh / sh);
       const cw = dw / scale;
@@ -97,7 +97,13 @@
      */
     function computeMask(source, preferML = true) {
       drawCover(wctx, source, MASK_W, MASK_H);
-      const frame = wctx.getImageData(0, 0, MASK_W, MASK_H).data;
+      let frame = null;
+      try {
+        frame = wctx.getImageData(0, 0, MASK_W, MASK_H).data;
+      } catch (_) {
+        // Strict browser privacy/canvas protection (e.g. Brave Shields) — use soft oval prior
+        frame = null;
+      }
       const out = mctx.createImageData(MASK_W, MASK_H);
       const od = out.data;
 
@@ -107,16 +113,19 @@
         mode = "ml";
         bctx.clearRect(0, 0, MASK_W, MASK_H);
         bctx.drawImage(mlMaskBitmap, 0, 0, MASK_W, MASK_H);
-        const mlData = bctx.getImageData(0, 0, MASK_W, MASK_H).data;
-        for (let i = 0; i < mlData.length; i += 4) {
-          // vision.js encodes foreground confidence into alpha & RGB
-          const a = mlData[i];
-          od[i] = 255;
-          od[i + 1] = 255;
-          od[i + 2] = 255;
-          od[i + 3] = a;
+        try {
+          const mlData = bctx.getImageData(0, 0, MASK_W, MASK_H).data;
+          for (let i = 0; i < mlData.length; i += 4) {
+            const a = mlData[i];
+            od[i] = 255;
+            od[i + 1] = 255;
+            od[i + 2] = 255;
+            od[i + 3] = a;
+          }
+        } catch (_) {
+          mode = "procedural";
         }
-      } else if (cleanPlatePixels) {
+      } else if (cleanPlatePixels && frame) {
         mode = "clean-plate";
         for (let i = 0; i < frame.length; i += 4) {
           const dr = frame[i] - cleanPlatePixels[i];
@@ -146,7 +155,7 @@
               Math.max(0, 1 - torsoD * torsoD)
             );
             let motion = 0;
-            if (prevPixels) {
+            if (prevPixels && frame) {
               motion = (
                 Math.abs(frame[i] - prevPixels[i]) +
                 Math.abs(frame[i + 1] - prevPixels[i + 1]) +
@@ -162,7 +171,7 @@
         }
       }
 
-      prevPixels = new Uint8ClampedArray(frame);
+      if (frame) prevPixels = new Uint8ClampedArray(frame);
       mctx.putImageData(out, 0, 0);
 
       // Feather edges smoothly

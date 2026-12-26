@@ -1,0 +1,28 @@
+VANISH — Direct Local Install (No Store, No Account, Free)
+=========================================================
+
+You do NOT need to publish anything or install the optional companion.
+
+CHROME / BRAVE / EDGE / VIVALDI / OPERA
+---------------------------------------
+1. Extract this zip into a permanent folder (do not delete it after loading).
+2. Open:
+     Chrome:  chrome://extensions
+     Brave:   brave://extensions
+     Edge:    edge://extensions
+3. Turn on "Developer mode".
+4. Click "Load unpacked" and choose this extracted folder (the one containing manifest.json).
+5. Pin VANISH in the toolbar, open or reload https://meet.google.com/, and turn your camera on.
+6. Click the VANISH pill in Meet (or the toolbar icon), pick how you want to vanish, and click "Vanish now".
+   Keyboard shortcut: Alt+Shift+V  |  Cancel: Esc
+
+FIREFOX
+-------
+- Signed permanent copy: drag VANISH-Extension-Firefox.xpi into Firefox.
+- Unsigned zip (this archive): open about:debugging#/runtime/this-firefox ->
+  "Load Temporary Add-on..." -> select manifest.json inside this folder.
+
+SELF-SIGN YOUR OWN PRIVATE COPY (OPTIONAL, FREE ON FIREFOX)
+-----------------------------------------------------------
+From the source repo:
+  AMO_JWT_ISSUER="..." AMO_JWT_SECRET="..." npm run sign:firefox -- "you-vanish@example.com" "VANISH Personal"

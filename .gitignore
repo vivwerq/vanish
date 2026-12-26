@@ -1,0 +1,22 @@
+# Build and release outputs
+release/
+dist/
+
+# Dependencies & logs
+node_modules/
+*.log
+*.tmp
+
+# Packaged binaries & archives
+*.zip
+*.xpi
+*.crx
+*.deb
+*.exe
+*.dmg
+*.AppImage
+companion/vanish-companion
+
+# OS metadata
+.DS_Store
+Thumbs.db

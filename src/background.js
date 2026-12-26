@@ -10,7 +10,7 @@
       storage.set({
         preset: "raven",
         durationMs: 3200,
-        holdFinalMs: 520,
+        holdFinalMs: 1000,
         gestureEnabled: false,
         gestureType: "open_palm",
         gestureHoldMs: 1400,
@@ -31,7 +31,10 @@
       try {
         const tabs = await api.tabs.query({ active: true, currentWindow: true });
         const tab = tabs?.[0];
-        if (tab?.id && tab.url?.startsWith("https://meet.google.com/")) {
+        const supported =
+          tab?.url?.startsWith("https://meet.google.com/") ||
+          tab?.url?.startsWith("https://web.whatsapp.com/");
+        if (tab?.id && supported) {
           api.tabs.sendMessage(tab.id, { type: "VANISH_TRIGGER" });
         }
       } catch (_) {}

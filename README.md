@@ -1,61 +1,73 @@
-# VANISH — Cinematic Meet Exit (v0.2.0)
+# VANISH — Call Exit Extension
 
-Make your Google Meet exit unforgettable. VANISH intercepts your outgoing camera stream **100% locally**, dissolves *you* into movie-grade particle VFX with optional synthesized sound, holds the ending frame so WebRTC delivers it to everyone on the call, and leaves Meet cleanly.
+Local, zero-account camera exit animations for **Google Meet** and **WhatsApp Web**. Works in **Chrome**, **Brave**, **Edge**, **Vivaldi**, **Opera**, and **Firefox**.
 
-## What's New in v0.2.0
+All video, audio, hand tracking, and effects run 100% locally in your browser. *(Android's native WhatsApp app is not supported due to OS camera restrictions — transfer the call to WhatsApp Web on desktop to use VANISH.)*
 
-- **6 cinematic exit presets:** *Raven Swarm* (articulated 6-phase flapping crow sprites, tumbling feathers, ink smoke, depth blur), *Ash Drift*, *Spark Portal*, *Smoke Bomb*, *Signal Lost (CRT)*, and *Noir Curtain*.
-- **Real person dissolve:** Works with **3 tiers** — bundled local MediaPipe selfie segmentation, 1-click **Capture Empty Room** clean-plate difference keying (reveals your empty chair!), or motion-weighted procedural silhouette VFX.
-- **Studio Preview Sandbox (`options/options.html`):** Test every preset, clean-plate mode, duration, gesture settings, and sound effects with a built-in demo actor or your real webcam before joining a call.
-- **Zero Remotely Hosted Code:** `@mediapipe/tasks-vision` v0.10.18, WASM, `hand_landmarker.task`, and `selfie_segmenter.tflite` are vendored locally with verified SHA-256 checksums (`THIRD_PARTY_NOTICES.md`) and run inside an isolated extension-origin iframe (`vision/vision.html`).
-- **Hands-free gesture safety:** Targets *only your own* camera stream (never other participants), requires a **configurable hold timer** (default 1.4s), renders a Shadow DOM countdown ring, and lets you press **`Esc` to cancel**.
-- **In-Meet HUD & hotkeys:** Floating pill button inside calls, **`Alt+Shift+V`** keyboard shortcut, Shadow DOM toast messages (no `alert()`), SPA call-change auto-reset, and multi-language Leave button detection.
-- **Camera privacy & leak fixes:** Proxies `processedTrack.stop()`, `enabled`, `getSettings()`, `getCapabilities()`, and `applyConstraints()` so turning off your camera in Meet turns off your physical webcam LED. Includes a background-tab frame pump so your video doesn't freeze when switching tabs.
-- **Cross-browser build kit:** Generates ready-to-submit MV3 packages for **Chrome / Brave / Vivaldi / Arc**, **Edge**, **Opera**, and **Firefox** (`data_collection_permissions: ["none"]`, `strict_min_version: "128.0"`).
+---
 
-## Quick Install (Unpacked)
+## How to Install & Use
 
-1. Build (or use the prebuilt `dist/` folder):
-   ```bash
-   npm run build
-   npm run verify
-   ```
-2. **Chrome / Brave / Edge / Opera:** Open `chrome://extensions` (or `brave://extensions`, `edge://extensions`), enable **Developer mode**, click **Load unpacked**, and select `dist/chrome-brave` (or `dist/edge`, `dist/opera`).
-3. **Firefox:** Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → pick `dist/firefox/manifest.json`.
-4. Open or reload `https://meet.google.com/`, turn your camera on, and trigger VANISH via:
-   - the floating **VANISH** pill button inside the call,
-   - the toolbar popup,
-   - **`Alt+Shift+V`**, or
-   - your configured hand gesture (toggle on in popup/Studio).
-
-## Project Structure
-
-- `src/manifest.base.json` — shared MV3 manifest template.
-- `src/shared/` — cross-browser API wrapper, defaults, and preset metadata.
-- `src/engine/` — procedural sprites, Web Audio SFX synth, clean-plate segmentation, and 6-preset VFX engine.
-- `src/main.js` — `MAIN` world `getUserMedia` interceptor and track proxy.
-- `src/content.js` — Shadow DOM HUD, gesture hold ring, SPA reset, multi-locale Leave detector, and `vision.html` bridge.
-- `src/vision/` — isolated extension-origin MediaPipe runner (GPU → CPU fallback).
-- `src/popup/` — refined control popup with live camera status and preset selector.
-- `src/options/` — full-screen Studio & Preview Sandbox.
-- `src/vendor/mediapipe/` — locally vendored Apache-2.0 MediaPipe assets + `checksums.json`.
-- `scripts/` — `generate_assets.py`, `vendor-mediapipe.mjs`, `build.mjs`, `verify.mjs`.
-- `store-assets/` — promo tile (440×280) and hero graphic (1280×800).
-- `PRIVACY.md`, `PUBLISHING.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE`.
-
-## Scripts
-
+### 1. Build (only needed if `dist/` does not exist yet)
 ```bash
-npm run assets   # Regenerate icons & store banners
-npm run vendor   # Re-download & checksum-verify local MediaPipe assets
-npm run build    # Build dist/* and release/*.zip (full + lite)
-npm run verify   # Run syntax, RHC, SHA-256, manifest, and zip checks
+npm run build
 ```
 
-## Publishing
+### 2. Load into your browser
 
-See [PUBLISHING.md](PUBLISHING.md) for step-by-step instructions covering Chrome, Brave, Edge, Firefox, Opera, Vivaldi/Arc, and Safari.
+**Chrome / Brave / Edge / Vivaldi / Opera**
+1. Open:
+   - Chrome: `chrome://extensions`
+   - Brave: `brave://extensions`
+   - Edge: `edge://extensions`
+2. Turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select:
+   - `dist/chrome-brave` (Chrome, Brave, Vivaldi)
+   - `dist/edge` (Microsoft Edge)
+   - `dist/opera` (Opera)
+4. Pin **VANISH** in your toolbar.
 
-## Future App Roadmap
+**Firefox**
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on…**
+3. Select `dist/firefox/manifest.json`.
+   *(Temporary add-ons unload when Firefox closes.)*
 
-For native desktop apps (Zoom desktop, Teams desktop, FaceTime, Discord desktop), the VFX engine in `src/engine/` can be wrapped inside a standalone virtual-camera app (e.g., OBS plugin or Tauri/Electron + CoreMediaIO on macOS / DirectShow on Windows / `v4l2loopback` on Linux).
+---
+
+### 3. Use in Google Meet or WhatsApp Web
+
+1. **Reload your Meet or WhatsApp Web tab** (`Ctrl+Shift+R`) *before* starting/joining the video call so VANISH can hook WebRTC.
+2. Start or join a video call with your camera on (on WhatsApp Web, the floating **`VANISH ⌃`** pill appears automatically once a video call starts and stays hidden while chatting).
+3. Click the **VANISH** toolbar icon (or the floating **`VANISH ⌃`** pill):
+   - Confirm the status says **`Call live` / `WebRTC ×1`**.
+   - Pick how you want to vanish: **Ravens**, **Ash**, **Portal**, **Smoke**, **CRT**, or **Noir**.
+   - Click **Vanish now** (or press **`Alt+Shift+V`**).
+4. Press **`Esc`** during the animation or gesture countdown to cancel.
+
+### Optional Controls
+Expand **`Controls ⌄`** inside the popup or floating pill to toggle:
+- **Capture room** — step out of frame once and capture your empty background so you dissolve into your empty chair.
+- **Hand trigger** — hold an open palm or peace sign to confirm an exit.
+- **Auto-leave call** — clicks Meet's Leave button after the final-frame hold (`1.0s`).
+- **Local sound** — synthesized audio cue.
+- **Open studio** — preview all 6 effects, tune durations, audio routing, and webcam settings before a call.
+
+---
+
+## Troubleshooting
+
+- **Status says `Reload tab` or `Local only`:** Hard-reload the Meet tab (`Ctrl+Shift+R`) *before* joining the call.
+- **Others don't see the animation:** Open DevTools Console (`Ctrl+Shift+I` → Console) and filter for `[VANISH]` to check `senderCount` and `framesSent`.
+- **Brave Shields:** All assets are bundled locally; if strict fingerprinting blocks canvas readback, VANISH automatically falls back to the procedural silhouette mask.
+
+---
+
+## Files
+
+- `src/` — Extension source code (MV3, zero remote code).
+- `dist/` — Unpacked browser builds (gitignored; generated by `npm run build`).
+- `scripts/` — Build, verify, asset, and optional Firefox self-signing scripts.
+- `companion/` — Optional Go Native Messaging host (not required).
+- `site/` — Optional static installation portal.
+- `PRIVACY.md`, `LICENSE`, `THIRD_PARTY_NOTICES.md`.

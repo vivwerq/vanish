@@ -1,12 +1,19 @@
 {
   "manifest_version": 3,
-  "name": "VANISH — Cinematic Meet Exit",
+  "name": "VANISH — Cinematic Call Exit",
   "short_name": "VANISH",
   "version": "0.2.0",
-  "description": "Local camera exit animations for Google Meet. Six presets, clean-plate cutout, optional hand trigger, and keyboard shortcut.",
-  "permissions": ["storage"],
-  "optional_permissions": ["nativeMessaging"],
-  "host_permissions": ["https://meet.google.com/*"],
+  "description": "Local camera exit animations for Google Meet and WhatsApp Web. Six presets, clean-plate cutout, optional hand trigger, and hotkey.",
+  "permissions": [
+    "storage"
+  ],
+  "optional_permissions": [
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "https://meet.google.com/*",
+    "https://web.whatsapp.com/*"
+  ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
   },
@@ -29,12 +36,15 @@
       "suggested_key": {
         "default": "Alt+Shift+V"
       },
-      "description": "Trigger VANISH exit in the active Google Meet call"
+      "description": "Trigger VANISH exit in the active Google Meet or WhatsApp Web call"
     }
   },
   "content_scripts": [
     {
-      "matches": ["https://meet.google.com/*"],
+      "matches": [
+        "https://meet.google.com/*",
+        "https://web.whatsapp.com/*"
+      ],
       "js": [
         "shared/presets.js",
         "engine/sprites.js",
@@ -47,10 +57,18 @@
       "world": "MAIN"
     },
     {
-      "matches": ["https://meet.google.com/*"],
+      "matches": [
+        "https://meet.google.com/*",
+        "https://web.whatsapp.com/*"
+      ],
       "js": [
         "shared/browser.js",
+        "shared/platforms.js",
         "shared/presets.js",
+        "engine/sprites.js",
+        "engine/segmentation.js",
+        "engine/vfx-engine.js",
+        "shared/mini-preview.js",
         "content.js"
       ],
       "run_at": "document_start"
@@ -65,7 +83,10 @@
         "vendor/mediapipe/wasm/*",
         "vendor/mediapipe/models/*"
       ],
-      "matches": ["https://meet.google.com/*"]
+      "matches": [
+        "https://meet.google.com/*",
+        "https://web.whatsapp.com/*"
+      ]
     }
   ],
   "icons": {

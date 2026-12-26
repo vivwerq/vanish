@@ -8,6 +8,7 @@
     "assets": "python3 scripts/generate_assets.py",
     "vendor": "node scripts/vendor-mediapipe.mjs",
     "build": "node scripts/build.mjs --lite",
+    "sign:firefox": "bash scripts/self-sign-firefox.sh",
     "verify": "node scripts/verify.mjs"
   },
   "license": "MIT"

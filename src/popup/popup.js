@@ -2,14 +2,21 @@
   "use strict";
 
   const shared = globalThis.__VANISH_SHARED__;
+  const platformsMod = globalThis.__VANISH_MODULES__.platforms;
   const presetsMod = globalThis.__VANISH_MODULES__.presets;
+  const miniPreviewMod = globalThis.__VANISH_MODULES__.miniPreview;
   const api = shared.api;
 
   const camBadge = document.getElementById("camBadge");
+  const miniCanvas = document.getElementById("miniCanvas");
+  const previewName = document.getElementById("previewName");
   const presetDuration = document.getElementById("presetDuration");
   const presetGrid = document.getElementById("presetGrid");
-  const presetDesc = document.getElementById("presetDesc");
+  const outcomeLine = document.getElementById("outcomeLine");
   const vanishBtn = document.getElementById("vanishBtn");
+  const expandBtn = document.getElementById("expandBtn");
+  const expandChev = document.getElementById("expandChev");
+  const controlsDrawer = document.getElementById("controlsDrawer");
   const plateBtn = document.getElementById("plateBtn");
   const studioBtn = document.getElementById("studioBtn");
   const statusEl = document.getElementById("status");
@@ -18,23 +25,34 @@
   const autoLeaveToggle = document.getElementById("autoLeaveToggle");
   const sfxToggle = document.getElementById("sfxToggle");
 
+  const preview = miniPreviewMod.createMiniPreview(miniCanvas);
   let settings = { ...shared.DEFAULT_SETTINGS };
   let activeTab = null;
+  let hasCleanPlate = false;
 
   function setStatus(text, kind = "") {
     statusEl.textContent = text;
-    statusEl.className = `status-line ${kind}`.trim();
+    statusEl.className = `status-inline ${kind}`.trim();
+  }
+
+  function updateSummary() {
+    const p = presetsMod.get(settings.preset);
+    const plat = platformsMod.detect(activeTab?.url);
+    const secs = ((settings.durationMs || p.durationMs) / 1000).toFixed(1);
+    previewName.textContent = p.name;
+    presetDuration.textContent = `${secs}s`;
+    const roomText = hasCleanPlate ? "reveals empty room" : "dissolves locally";
+    const endText = settings.autoLeave ? `then ${plat?.leaveVerb || "leaves call"}` : "stays in call";
+    outcomeLine.textContent = `${p.tagline} · ${roomText}, ${endText}.`;
   }
 
   function renderSelectedPreset(presetId) {
-    const p = presetsMod.get(presetId);
-    presetDuration.textContent = `${((settings.durationMs || p.durationMs) / 1000).toFixed(1)}s`;
-    presetDesc.textContent = p.tagline;
     for (const btn of presetGrid.querySelectorAll(".preset-chip")) {
-      const active = btn.dataset.preset === p.id;
+      const active = btn.dataset.preset === presetId;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-checked", String(active));
     }
+    updateSummary();
   }
 
   function renderPresets() {
@@ -45,16 +63,14 @@
       btn.role = "radio";
       btn.className = "preset-chip";
       btn.dataset.preset = p.id;
-      btn.appendChild(presetsMod.createIcon(p.id, 13));
+      btn.appendChild(presetsMod.createIcon(p.id, 12));
       const label = document.createElement("span");
       label.textContent = p.shortName;
       btn.appendChild(label);
       btn.addEventListener("click", async () => {
-        settings = await shared.saveSettings({
-          preset: p.id,
-          durationMs: p.durationMs
-        });
+        settings = await shared.saveSettings({ preset: p.id, durationMs: p.durationMs });
         renderSelectedPreset(p.id);
+        preview.setPreset(p.id);
         notifyTabSettings();
       });
       presetGrid.appendChild(btn);
@@ -68,16 +84,24 @@
     sfxToggle.checked = Boolean(settings.localSfx);
     const label = settings.gestureType === "peace" ? "peace sign" : "open palm";
     gestureSub.textContent = `Hold ${label} for ${(settings.gestureHoldMs / 1000).toFixed(1)}s`;
+    updateSummary();
   }
 
+  function setExpanded(open) {
+    controlsDrawer.hidden = !open;
+    expandBtn.setAttribute("aria-expanded", String(open));
+    expandChev.textContent = open ? "⌃" : "⌄";
+  }
+
+  expandBtn.addEventListener("click", () => {
+    setExpanded(controlsDrawer.hidden);
+  });
+
   async function notifyTabSettings() {
-    if (!activeTab?.id || !activeTab.url?.startsWith("https://meet.google.com/")) return;
+    if (!activeTab?.id || !platformsMod.isSupportedUrl(activeTab.url)) return;
     try {
-      await shared.sendTabMessage(activeTab.id, {
-        type: "VANISH_SETTINGS_UPDATED",
-        settings
-      });
-    } catch (_) {}
+      await shared.sendTabMessage(activeTab.id, { type: "VANISH_SETTINGS_UPDATED", settings });
+    } catch (_) { }
   }
 
   async function queryMeetTab() {
@@ -88,64 +112,68 @@
       activeTab = null;
     }
 
-    if (!activeTab?.url?.startsWith("https://meet.google.com/")) {
-      camBadge.textContent = "Meet closed";
+    const plat = platformsMod.detect(activeTab?.url);
+    if (!plat) {
+      camBadge.textContent = "No call tab";
       camBadge.className = "status-tag";
       plateBtn.disabled = true;
-      setStatus("Open Google Meet or launch Studio to preview effects.");
+      setStatus("Preview mode");
       return;
     }
 
     try {
       const res = await shared.sendTabMessage(activeTab.id, { type: "VANISH_STATUS" });
       if (res?.camera?.active) {
-        camBadge.textContent = "Ready";
-        camBadge.className = "status-tag ready";
-        plateBtn.disabled = false;
-        if (res.camera.hasCleanPlate) {
-          plateBtn.textContent = "Room captured";
-          plateBtn.classList.add("saved");
+        hasCleanPlate = Boolean(res.camera.hasCleanPlate);
+        if (res.camera.rtcReady) {
+          camBadge.textContent = "Call live";
+          camBadge.className = "status-tag ready";
+          setStatus(`${plat.shortName} · WebRTC ×${res.camera.senderCount}`, "ok");
         } else {
-          plateBtn.textContent = "Capture room";
-          plateBtn.classList.remove("saved");
+          camBadge.textContent = "Local only";
+          camBadge.className = "status-tag warn";
+          setStatus("Reload before call", "warn");
         }
-        const tracking = res.visionState === "ready" ? " · Local tracking ready" : "";
-        setStatus(`Camera active (${res.camera.width}×${res.camera.height})${tracking}`, "ok");
+        plateBtn.disabled = false;
+        plateBtn.textContent = hasCleanPlate ? "Room captured" : "Capture room";
+        plateBtn.classList.toggle("saved", hasCleanPlate);
+        updateSummary();
       } else {
-        camBadge.textContent = "No camera";
+        camBadge.textContent = plat.shortName;
         camBadge.className = "status-tag warn";
         plateBtn.disabled = true;
-        setStatus("Enable your camera in Meet, or reload the tab.", "warn");
+        setStatus(plat.id === "whatsapp" ? "Start a video call" : "Camera off", "warn");
       }
     } catch (_) {
       camBadge.textContent = "Reload tab";
       camBadge.className = "status-tag warn";
       plateBtn.disabled = true;
-      setStatus("Reload Google Meet once to attach the extension.", "warn");
+      setStatus(`Reload ${plat.shortName}`, "warn");
     }
   }
 
   vanishBtn.addEventListener("click", async () => {
-    if (!activeTab?.url?.startsWith("https://meet.google.com/")) {
-      setStatus("Open a Google Meet tab first, or open Studio.", "warn");
+    const plat = platformsMod.detect(activeTab?.url);
+    if (!plat) {
+      preview.setPreset(settings.preset);
+      setStatus("Open Meet / WhatsApp", "warn");
       return;
     }
     vanishBtn.disabled = true;
-    setStatus("Starting exit sequence…");
+    setStatus("Running…");
     try {
       const res = await shared.sendTabMessage(activeTab.id, {
         type: "VANISH_TRIGGER",
         presetId: settings.preset
       });
       if (res?.ok) {
-        setStatus("Sequence started.", "ok");
-        setTimeout(() => window.close(), 220);
+        setTimeout(() => window.close(), 180);
       } else {
-        setStatus(res?.error || "Unable to start sequence.", "warn");
+        setStatus(res?.error || "Unable to start", "warn");
         vanishBtn.disabled = false;
       }
     } catch (_) {
-      setStatus("Reload the Meet tab and try again.", "warn");
+      setStatus(`Reload ${plat.shortName}`, "warn");
       vanishBtn.disabled = false;
     }
   });
@@ -154,32 +182,29 @@
     if (!activeTab?.id) return;
     try {
       await shared.sendTabMessage(activeTab.id, { type: "VANISH_CAPTURE_CLEAN_PLATE" });
+      hasCleanPlate = true;
       plateBtn.textContent = "Room captured";
       plateBtn.classList.add("saved");
-      setStatus("Empty background plate saved.", "ok");
+      updateSummary();
     } catch (_) {
-      setStatus("Could not capture background.", "warn");
+      setStatus("Capture failed", "warn");
     }
   });
 
   studioBtn.addEventListener("click", () => {
-    if (api.runtime?.openOptionsPage) {
-      api.runtime.openOptionsPage();
-    } else {
-      window.open(api.runtime.getURL("options/options.html"), "_blank");
-    }
+    if (api.runtime?.openOptionsPage) api.runtime.openOptionsPage();
+    else window.open(api.runtime.getURL("options/options.html"), "_blank");
   });
 
   gestureToggle.addEventListener("change", async () => {
     settings = await shared.saveSettings({ gestureEnabled: gestureToggle.checked });
     await notifyTabSettings();
   });
-
   autoLeaveToggle.addEventListener("change", async () => {
     settings = await shared.saveSettings({ autoLeave: autoLeaveToggle.checked });
+    syncToggles();
     await notifyTabSettings();
   });
-
   sfxToggle.addEventListener("change", async () => {
     settings = await shared.saveSettings({ localSfx: sfxToggle.checked });
     await notifyTabSettings();
@@ -187,10 +212,22 @@
 
   async function init() {
     settings = await shared.getSettings();
+    const params = new URLSearchParams(location.search);
+    const reqPreset = params.get("preset");
+    if (reqPreset && presetsMod.byId[reqPreset]) {
+      settings.preset = reqPreset;
+      settings.durationMs = presetsMod.byId[reqPreset].durationMs;
+    }
+    if (params.get("expand") === "1") setExpanded(true);
+    const atParam = params.get("at");
+    const forcedAt = atParam !== null && !Number.isNaN(Number(atParam)) ? Number(atParam) : null;
+
     renderPresets();
     syncToggles();
+    preview.start(settings.preset, forcedAt);
     await queryMeetTab();
   }
 
+  window.addEventListener("unload", () => preview.stop());
   init();
 })();

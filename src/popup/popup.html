@@ -12,37 +12,44 @@
       <div class="brand">
         <img src="../icons/icon32.png" alt="VANISH" class="logo">
         <span class="wordmark">VANISH</span>
-        <span class="version">0.2.0</span>
       </div>
       <span id="camBadge" class="status-tag">Checking</span>
     </header>
 
-    <section class="section">
-      <div class="section-head">
-        <span>Preset</span>
+    <section class="preview-wrap">
+      <canvas id="miniCanvas" width="348" height="174"></canvas>
+      <div class="preview-badge">
+        <span id="previewName">Raven Swarm</span>
         <span id="presetDuration" class="mono">3.2s</span>
       </div>
-      <div id="presetGrid" class="preset-grid" role="radiogroup" aria-label="Exit presets"></div>
-      <p id="presetDesc" class="preset-desc"></p>
     </section>
 
-    <section class="section actions">
+    <section class="body">
+      <div class="section-head">
+        <span>How to vanish</span>
+        <span id="status" class="status-inline" role="status"></span>
+      </div>
+      <div id="presetGrid" class="preset-grid" role="radiogroup" aria-label="How to vanish"></div>
+
+      <p id="outcomeLine" class="outcome"></p>
+
       <button id="vanishBtn" class="btn-primary" type="button">
-        <span>Trigger exit</span>
+        <span>Vanish now</span>
         <kbd>Alt+Shift+V</kbd>
       </button>
-      <div class="action-row">
-        <button id="plateBtn" class="btn-secondary" type="button" title="Step out of frame and capture an empty background">
-          Capture room
-        </button>
-        <button id="studioBtn" class="btn-secondary" type="button">
-          Open studio
-        </button>
-      </div>
-      <div id="status" class="status-line" role="status">Checking active Google Meet tab…</div>
+
+      <button id="expandBtn" class="expand-toggle" type="button" aria-expanded="false" aria-controls="controlsDrawer">
+        <span>Controls</span>
+        <span id="expandChev" class="chev">⌄</span>
+      </button>
     </section>
 
-    <section class="controls">
+    <section id="controlsDrawer" class="drawer" hidden>
+      <div class="drawer-actions">
+        <button id="plateBtn" class="btn-secondary" type="button">Capture room</button>
+        <button id="studioBtn" class="btn-secondary" type="button">Open studio</button>
+      </div>
+
       <label class="row">
         <div>
           <span class="row-title">Hand trigger</span>
@@ -54,7 +61,7 @@
       <label class="row">
         <div>
           <span class="row-title">Auto-leave call</span>
-          <span class="row-sub">Exit Meet after final frame hold</span>
+          <span class="row-sub">Exit call after final frame hold</span>
         </div>
         <input id="autoLeaveToggle" type="checkbox" class="switch">
       </label>
@@ -67,16 +74,15 @@
         <input id="sfxToggle" type="checkbox" class="switch">
       </label>
     </section>
-
-    <footer class="footer">
-      <span>Local processing only</span>
-      <span class="sep">·</span>
-      <span>No account required</span>
-    </footer>
   </main>
 
   <script src="../shared/browser.js"></script>
+  <script src="../shared/platforms.js"></script>
   <script src="../shared/presets.js"></script>
+  <script src="../engine/sprites.js"></script>
+  <script src="../engine/segmentation.js"></script>
+  <script src="../engine/vfx-engine.js"></script>
+  <script src="../shared/mini-preview.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

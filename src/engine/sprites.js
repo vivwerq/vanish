@@ -12,109 +12,133 @@
   }
 
   /**
-   * Renders an articulated flying raven silhouette sprite at one wing-beat phase
-   * (-1 = deep downstroke, +1 = high upstroke). Includes head/beak, primary wing
-   * feather serrations, flared tail, and subtle cool moonlight rim highlight.
+   * Renders a sleek, anatomically proportioned flying crow/raven silhouette using
+   * curved Bezier arcs (no harsh white sticker outline).
+   * phase in [-1, 1]: +1 high arched upstroke, 0 soaring glide, -1 deep downstroke.
    */
-  function createRavenSprite(flapPhase) {
-    const size = 128;
+  function createRavenSprite(phase) {
+    const size = 160;
     const c = makeCanvas(size, size);
     const ctx = c.getContext("2d");
     const cx = size * 0.5;
     const cy = size * 0.52;
 
-    const wingTipY = cy - flapPhase * 34;
-    const wingMidY = cy - flapPhase * 18;
-    const trailY = wingTipY + 12;
+    const tipY = cy - phase * 42;
+    const elbowY = cy - phase * 24 - 6;
+    const sweepBack = Math.abs(phase) * 8;
 
-    const drawSilhouette = () => {
-      ctx.beginPath();
-      // Head & curved beak pointing slightly up-right/forward
-      ctx.moveTo(cx - 5, cy - 10);
-      ctx.quadraticCurveTo(cx + 2, cy - 18, cx + 10, cy - 11);
-      ctx.lineTo(cx + 16, cy - 8);
-      ctx.lineTo(cx + 10, cy - 4);
-      // Right leading wing edge
-      ctx.quadraticCurveTo(cx + 24, wingMidY - 8, cx + 56, wingTipY - 4);
-      // Right primary feathers (serrated silhouette)
-      ctx.lineTo(cx + 49, wingTipY + 4);
-      ctx.lineTo(cx + 53, wingTipY + 9);
-      ctx.lineTo(cx + 43, wingTipY + 12);
-      ctx.lineTo(cx + 45, trailY + 5);
-      // Right trailing wing curve into body
-      ctx.quadraticCurveTo(cx + 26, wingMidY + 13, cx + 10, cy + 8);
-      // Flared wedge tail
-      ctx.lineTo(cx + 7, cy + 28);
-      ctx.lineTo(cx + 1, cy + 32);
-      ctx.lineTo(cx - 4, cy + 29);
-      ctx.lineTo(cx - 9, cy + 26);
-      // Left trailing edge
-      ctx.lineTo(cx - 10, cy + 8);
-      ctx.quadraticCurveTo(cx - 28, wingMidY + 14, cx - 47, trailY + 5);
-      // Left primary feathers
-      ctx.lineTo(cx - 44, wingTipY + 11);
-      ctx.lineTo(cx - 54, wingTipY + 8);
-      ctx.lineTo(cx - 50, wingTipY + 2);
-      ctx.lineTo(cx - 57, wingTipY - 5);
-      // Left leading wing edge back to neck
-      ctx.quadraticCurveTo(cx - 26, wingMidY - 9, cx - 5, cy - 10);
-      ctx.closePath();
-    };
+    ctx.beginPath();
+    // Sleek streamlined head & slightly curved beak
+    ctx.moveTo(cx - 5, cy - 11);
+    ctx.bezierCurveTo(cx - 4, cy - 22, cx + 6, cy - 22, cx + 8, cy - 14);
+    ctx.quadraticCurveTo(cx + 14, cy - 12, cx + 17, cy - 7); // beak tip
+    ctx.quadraticCurveTo(cx + 11, cy - 5, cx + 6, cy - 4);
 
-    // Subtle cool rim glow for separation against dark rooms
-    ctx.save();
-    drawSilhouette();
-    ctx.shadowColor = "rgba(186, 214, 255, 0.72)";
-    ctx.shadowBlur = 9;
-    ctx.fillStyle = "#080b12";
-    ctx.fill();
-    ctx.restore();
+    // Right arching wing (swept crescent shape)
+    ctx.bezierCurveTo(cx + 22, elbowY - 12, cx + 48, tipY - 14, cx + 70, tipY + sweepBack * 0.4);
+    // Curved primary finger feathers
+    ctx.quadraticCurveTo(cx + 62, tipY + 6 + sweepBack * 0.4, cx + 64, tipY + 12 + sweepBack * 0.4);
+    ctx.quadraticCurveTo(cx + 55, tipY + 12 + sweepBack * 0.3, cx + 53, tipY + 17 + sweepBack * 0.3);
+    ctx.quadraticCurveTo(cx + 42, tipY + 15 + sweepBack * 0.2, cx + 36, elbowY + 15);
+    ctx.bezierCurveTo(cx + 22, elbowY + 12, cx + 12, cy + 8, cx + 8, cy + 12);
 
-    // Rich charcoal-obsidian fill with gentle sheen
-    const grad = ctx.createLinearGradient(cx, cy - 28, cx, cy + 30);
-    grad.addColorStop(0, "#263046");
-    grad.addColorStop(0.45, "#0d1018");
-    grad.addColorStop(1, "#050609");
-    drawSilhouette();
+    // Fanned wedge crow tail
+    ctx.quadraticCurveTo(cx + 9, cy + 28, cx + 11, cy + 38);
+    ctx.quadraticCurveTo(cx, cy + 44, cx - 11, cy + 38);
+    ctx.quadraticCurveTo(cx - 9, cy + 28, cx - 8, cy + 12);
+
+    // Left arching wing
+    ctx.bezierCurveTo(cx - 12, elbowY + 8, cx - 22, elbowY + 12, cx - 36, elbowY + 15);
+    ctx.quadraticCurveTo(cx - 42, tipY + 15 + sweepBack * 0.2, cx - 53, tipY + 17 + sweepBack * 0.3);
+    ctx.quadraticCurveTo(cx - 55, tipY + 12 + sweepBack * 0.3, cx - 64, tipY + 12 + sweepBack * 0.4);
+    ctx.quadraticCurveTo(cx - 62, tipY + 6 + sweepBack * 0.4, cx - 70, tipY + sweepBack * 0.4);
+    ctx.bezierCurveTo(cx - 48, tipY - 14, cx - 22, elbowY - 12, cx - 5, cy - 11);
+    ctx.closePath();
+
+    // Rich velvety obsidian body gradient (zero chalky stroke outline!)
+    const grad = ctx.createLinearGradient(cx, cy - 36, cx, cy + 40);
+    grad.addColorStop(0, "#191c22");
+    grad.addColorStop(0.35, "#07080b");
+    grad.addColorStop(1, "#020203");
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Fine rim stroke on top edge
+    // Subtle soft atmospheric edge sheen ONLY on inner leading edge (subtle depth)
     ctx.save();
-    ctx.strokeStyle = "rgba(216, 232, 255, 0.42)";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(cx - 54, wingTipY - 4);
-    ctx.quadraticCurveTo(cx - 24, wingMidY - 9, cx, cy - 14);
-    ctx.quadraticCurveTo(cx + 24, wingMidY - 8, cx + 53, wingTipY - 4);
-    ctx.stroke();
+    ctx.globalCompositeOperation = "source-atop";
+    const sheen = ctx.createRadialGradient(cx + 6, cy - 22, 4, cx, cy, 68);
+    sheen.addColorStop(0, "rgba(155, 175, 205, 0.22)");
+    sheen.addColorStop(0.55, "rgba(40, 50, 68, 0.06)");
+    sheen.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, size, size);
     ctx.restore();
 
     return c;
   }
 
   /**
-   * Renders a soft feathered ink/smoke puff texture stamped for volumetric smoke.
+   * High-detail curved raven feather with fine tapered barb silhouette.
    */
-  function createSmokePuff(tint = [16, 20, 28]) {
-    const size = 160;
+  function createFeatherSprite() {
+    const c = makeCanvas(80, 28);
+    const ctx = c.getContext("2d");
+    ctx.translate(40, 14);
+
+    // Tapered feather vane
+    const grad = ctx.createLinearGradient(-34, 0, 34, 0);
+    grad.addColorStop(0, "#050608");
+    grad.addColorStop(0.45, "#0e1116");
+    grad.addColorStop(0.85, "#1a1f28");
+    grad.addColorStop(1, "#06070a");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-34, 1);
+    ctx.bezierCurveTo(-20, -10, 12, -10, 32, -1);
+    ctx.bezierCurveTo(16, 4, 8, 6, -4, 6);
+    ctx.lineTo(-8, 2);
+    ctx.lineTo(-11, 7);
+    ctx.bezierCurveTo(-21, 7, -29, 4, -34, 1);
+    ctx.closePath();
+    ctx.fill();
+
+    // Quill stem
+    ctx.strokeStyle = "rgba(130, 142, 162, 0.24)";
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(-36, 1.5);
+    ctx.quadraticCurveTo(0, -1.5, 32, -1);
+    ctx.stroke();
+
+    return c;
+  }
+
+  /**
+   * Soft multi-lobed organic cloud puff (used for practical volumetric smoke & soot).
+   */
+  function createSmokePuff(rgb = [14, 15, 19], alphaBoost = 1.0) {
+    const size = 200;
     const c = makeCanvas(size, size);
     const ctx = c.getContext("2d");
-    const [r, g, b] = tint;
-    const blobs = [
-      [0.5, 0.5, 0.44, 0.55],
-      [0.36, 0.44, 0.30, 0.35],
-      [0.64, 0.48, 0.32, 0.34],
-      [0.48, 0.62, 0.28, 0.28],
-      [0.54, 0.34, 0.25, 0.25]
+    const [r, g, b] = rgb;
+    const lobes = [
+      [0.50, 0.50, 0.42, 0.48],
+      [0.34, 0.44, 0.28, 0.36],
+      [0.66, 0.48, 0.30, 0.34],
+      [0.44, 0.62, 0.28, 0.30],
+      [0.56, 0.34, 0.25, 0.28],
+      [0.30, 0.56, 0.20, 0.20],
+      [0.70, 0.60, 0.22, 0.20]
     ];
-    for (const [bx, by, br, ba] of blobs) {
+    for (const [bx, by, br, ba] of lobes) {
       const gx = bx * size;
       const gy = by * size;
       const rad = br * size;
-      const grad = ctx.createRadialGradient(gx, gy, rad * 0.05, gx, gy, rad);
-      grad.addColorStop(0, `rgba(${r},${g},${b},${ba})`);
-      grad.addColorStop(0.55, `rgba(${r},${g},${b},${ba * 0.42})`);
+      const grad = ctx.createRadialGradient(gx, gy, rad * 0.06, gx, gy, rad);
+      const a = Math.min(0.95, ba * alphaBoost);
+      grad.addColorStop(0, `rgba(${r},${g},${b},${a})`);
+      grad.addColorStop(0.45, `rgba(${r},${g},${b},${a * 0.52})`);
+      grad.addColorStop(0.8, `rgba(${r},${g},${b},${a * 0.12})`);
       grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, size, size);
@@ -122,59 +146,21 @@
     return c;
   }
 
-  /**
-   * Renders an asymmetric tumbling crow feather sprite.
-   */
-  function createFeatherSprite() {
-    const c = makeCanvas(64, 24);
-    const ctx = c.getContext("2d");
-    ctx.translate(32, 12);
-
-    const grad = ctx.createLinearGradient(-26, 0, 26, 0);
-    grad.addColorStop(0, "#1d2432");
-    grad.addColorStop(0.55, "#090b10");
-    grad.addColorStop(1, "#030406");
-
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(-26, 0);
-    ctx.bezierCurveTo(-16, -9, 10, -8, 26, -1);
-    ctx.bezierCurveTo(10, 6, -14, 7, -26, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    // Subtle sheen barb edge
-    ctx.strokeStyle = "rgba(190, 210, 238, 0.28)";
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(-24, 0);
-    ctx.quadraticCurveTo(0, -1.5, 24, -0.5);
-    ctx.stroke();
-
-    return c;
-  }
-
-  /**
-   * Soft additive spark/ember glow sprite.
-   */
-  function createGlowSprite(inner, mid) {
-    const size = 64;
+  function createGlowSprite(inner, mid, outer = "rgba(0,0,0,0)") {
+    const size = 96;
     const c = makeCanvas(size, size);
     const ctx = c.getContext("2d");
-    const grad = ctx.createRadialGradient(32, 32, 1, 32, 32, 31);
+    const grad = ctx.createRadialGradient(48, 48, 1, 48, 48, 46);
     grad.addColorStop(0, inner);
-    grad.addColorStop(0.35, mid);
-    grad.addColorStop(1, "rgba(0,0,0,0)");
+    grad.addColorStop(0.28, mid);
+    grad.addColorStop(1, outer);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
     return c;
   }
 
-  /**
-   * Pre-built tileable monochrome film grain pattern.
-   */
   function createGrainCanvas() {
-    const size = 160;
+    const size = 180;
     const c = makeCanvas(size, size);
     const ctx = c.getContext("2d");
     const img = ctx.createImageData(size, size);
@@ -184,7 +170,7 @@
       d[i] = v;
       d[i + 1] = v;
       d[i + 2] = v;
-      d[i + 3] = 28;
+      d[i + 3] = 24;
     }
     ctx.putImageData(img, 0, 0);
     return c;
@@ -195,17 +181,17 @@
   ns.sprites = {
     getBank() {
       if (cache) return cache;
-      // 6 phases across a full wing flap cycle
-      const ravenFrames = [1.0, 0.55, 0.0, -0.6, -1.0, -0.25].map(createRavenSprite);
+      // 8 smooth wing phases across one complete fluid beat cycle
+      const ravenFrames = [0.95, 0.65, 0.22, -0.25, -0.78, -0.95, -0.45, 0.18].map(createRavenSprite);
       cache = {
         ravenFrames,
-        darkSmoke: createSmokePuff([10, 13, 20]),
-        lightSmoke: createSmokePuff([178, 188, 205]),
-        warmSmoke: createSmokePuff([78, 44, 24]),
         feather: createFeatherSprite(),
-        emberGlow: createGlowSprite("rgba(255,244,200,0.95)", "rgba(249,115,22,0.55)"),
-        sparkGlow: createGlowSprite("rgba(255,250,224,1)", "rgba(251,146,60,0.72)"),
-        cyanGlow: createGlowSprite("rgba(224,250,255,0.95)", "rgba(34,211,238,0.52)"),
+        darkSmoke: createSmokePuff([10, 11, 14], 0.92),
+        midSmoke: createSmokePuff([76, 80, 88], 0.92),
+        lightSmoke: createSmokePuff([188, 194, 204], 0.96),
+        emberGlow: createGlowSprite("rgba(255,248,215,1)", "rgba(251,146,60,0.68)"),
+        sparkGlow: createGlowSprite("rgba(255,252,232,1)", "rgba(245,158,11,0.72)"),
+        cyanGlow: createGlowSprite("rgba(224,250,255,1)", "rgba(34,211,238,0.62)"),
         grain: createGrainCanvas()
       };
       return cache;

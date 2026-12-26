@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VANISH — Local Camera Exits for Google Meet</title>
+  <meta name="description" content="Extension-first, zero-cost, open-source camera exits for Google Meet. Install from GitHub Releases with honest browser support.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="mark" aria-hidden="true">V</span>
+        <span>VANISH</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#install">Install</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#releases">Releases</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
+      <a href="https://github.com/xc0mrade/vanish-extension" class="btn btn-outline btn-sm" rel="noreferrer">GitHub</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="eyebrow">Open source · v0.2.0 · Free forever</div>
+      <h1>Meeting exits,<br>locally rendered.</h1>
+      <p class="lead">
+        Extension-first camera animations for Google Meet with an optional Go native companion.
+        No accounts, no cloud processing, no subscriptions.
+      </p>
+      <div class="hero-actions">
+        <a href="#install" class="btn btn-primary">Choose your browser</a>
+        <a href="#releases" class="btn btn-outline">View release assets</a>
+      </div>
+      <p class="principle">
+        Normal users do not need to publish anything or install the companion. Extract the extension zip and load it directly in your browser.
+      </p>
+    </section>
+
+    <section id="install" class="section container">
+      <div class="section-head">
+        <h2>Install selector</h2>
+        <p>Select your browser and operating system for the exact supported zero-cost route.</p>
+      </div>
+
+      <div class="selector-card">
+        <div class="selector-bar">
+          <div class="selector-group">
+            <span class="selector-label">Browser</span>
+            <div class="segmented" role="group" aria-label="Browser">
+              <button class="seg active" data-browser="chrome" type="button">Chrome</button>
+              <button class="seg" data-browser="brave" type="button">Brave</button>
+              <button class="seg" data-browser="edge" type="button">Edge</button>
+              <button class="seg" data-browser="firefox" type="button">Firefox</button>
+            </div>
+          </div>
+          <div class="selector-group">
+            <span class="selector-label">Operating system</span>
+            <div class="segmented" role="group" aria-label="Operating system">
+              <button class="seg active" data-os="windows" type="button">Windows</button>
+              <button class="seg" data-os="linux" type="button">Linux</button>
+              <button class="seg" data-os="macos" type="button">macOS</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="selector-body">
+          <div class="route-meta">
+            <span id="routeBadge" class="badge">Manual Developer mode</span>
+            <span id="routeAsset" class="mono">VANISH-Extension-Chromium.zip</span>
+          </div>
+          <h3 id="routeTitle">Chrome on Windows</h3>
+          <p id="routeNote" class="route-note"></p>
+          <ol id="routeSteps" class="steps"></ol>
+
+          <div class="verify-box">
+            <div class="verify-head">
+              <span>Verify checksum</span>
+              <button id="copyVerifyBtn" class="btn-link" type="button">Copy</button>
+            </div>
+            <pre><code id="verifyCmd"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="section container">
+      <div class="section-head">
+        <h2>Hybrid architecture</h2>
+        <p>The browser extension ships the complete core product. The native companion stays optional.</p>
+      </div>
+
+      <div class="arch-grid">
+        <div class="arch-card">
+          <span class="step-num">01</span>
+          <h3>GitHub Releases</h3>
+          <p>Primary free distribution channel with reproducible builds, checksums, and release notes.</p>
+        </div>
+        <div class="arch-card">
+          <span class="step-num">02</span>
+          <h3>Browser Extension</h3>
+          <p>Controls, presets, local MediaPipe tracking, audio cues, and Meet call integration.</p>
+        </div>
+        <div class="arch-card">
+          <span class="step-num">03</span>
+          <h3>Native Companion</h3>
+          <p>Optional Go binary spawned on demand via Native Messaging. No background daemon.</p>
+        </div>
+        <div class="arch-card">
+          <span class="step-num">04</span>
+          <h3>Local Pipeline</h3>
+          <p>Trigger sequence, transform outgoing camera stream locally, hold final frame, leave call.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Browser extension</th>
+              <th>Native companion</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Google Meet UI &amp; controls</td><td>Yes</td><td class="muted">No</td></tr>
+            <tr><td>Raven, Ash, Portal, Smoke, CRT, Noir effects</td><td>Yes</td><td class="muted">No</td></tr>
+            <tr><td>Local hand gesture detection</td><td>Yes</td><td class="muted">Optional</td></tr>
+            <tr><td>Outgoing camera transform</td><td>Yes, via stream hook</td><td class="muted">Future optional</td></tr>
+            <tr><td>System-level virtual camera</td><td class="muted">No</td><td>Deferred until needed</td></tr>
+            <tr><td>Settings &amp; profiles</td><td>Yes</td><td class="muted">Optional</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="releases" class="section container">
+      <div class="section-head">
+        <h2>Release artifacts</h2>
+        <p>Generated automatically by GitHub Actions on every version tag with SHA-256 checksums.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Platform</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">VANISH-Extension-Chromium.zip</td><td>All platforms</td><td>Chrome, Brave, Edge, Opera unpacked extension</td></tr>
+            <tr><td class="mono">VANISH-Extension-Firefox.xpi</td><td>All platforms</td><td>Mozilla-signed self-distributed Firefox add-on</td></tr>
+            <tr><td class="mono">VANISH-Companion-Windows-x64.exe</td><td>Windows x64</td><td>Optional Go Native Messaging host</td></tr>
+            <tr><td class="mono">VANISH-Companion-Linux-x64.deb</td><td>Debian / Ubuntu</td><td>Optional companion package</td></tr>
+            <tr><td class="mono">VANISH-Companion-Linux.AppImage</td><td>Linux x86_64</td><td>Optional portable companion</td></tr>
+            <tr><td class="mono">VANISH-Companion-macOS.dmg</td><td>macOS universal</td><td>Optional companion disk image</td></tr>
+            <tr><td class="mono">SHA256SUMS</td><td>All platforms</td><td>Cryptographic verification manifest</td></tr>
+            <tr><td class="mono">INSTALLATION.md</td><td>All platforms</td><td>Honest browser &amp; OS setup guide</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roadmap" class="section container">
+      <div class="section-head">
+        <h2>Build sequence</h2>
+        <p>Extension core first, native drivers only if real-world testing justifies them.</p>
+      </div>
+      <div class="roadmap-grid">
+        <div class="road-item"><span class="mono">01</span><span>Refactor core extension architecture</span><span class="pill-done">Done</span></div>
+        <div class="road-item"><span class="mono">02</span><span>Verify outgoing video visibility in live Meet</span><span class="pill-next">Next</span></div>
+        <div class="road-item"><span class="mono">03</span><span>Bundle local MediaPipe gesture tracking</span><span class="pill-done">Done</span></div>
+        <div class="road-item"><span class="mono">04</span><span>Optional Go Native Messaging companion</span><span class="pill-done">Done</span></div>
+        <div class="road-item"><span class="mono">05</span><span>Windows &amp; Linux companion installers</span><span class="pill-next">CI ready</span></div>
+        <div class="road-item"><span class="mono">06</span><span>Firefox port &amp; Mozilla unlisted signing</span><span class="pill-next">CI ready</span></div>
+        <div class="road-item"><span class="mono">07</span><span>Automated GitHub Releases pipeline</span><span class="pill-done">Done</span></div>
+        <div class="road-item"><span class="mono">08</span><span>Public installation portal (GitHub Pages)</span><span class="pill-done">Done</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>VANISH — MIT License</span>
+    <span class="muted">Zero-cost distribution · Honest browser policies · vanish.xcomrade.tech</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

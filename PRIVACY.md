@@ -13,7 +13,7 @@
 - **No remote code or external APIs:** All code, WebAssembly runtimes, and machine learning models (`@mediapipe/tasks-vision`, hand landmarker, and selfie segmenter) are bundled locally inside the extension package. No CDN requests or analytics pings are made.
 - **Outgoing video/audio stream:** When you join a Google Meet call, the transformed canvas video (and, only if you explicitly enable outgoing sound effects, mixed SFX audio) is handed directly to Google Meet's normal WebRTC stream — exactly like a standard camera feed. VANISH has no servers of its own.
 - **Extension settings:** Your preferences (selected exit preset, duration, sound toggle, gesture trigger toggle) are saved locally using the browser's built-in `storage` API (`storage.sync` / `storage.local`) and never sent to VANISH servers.
-- **Host permission (`https://meet.google.com/*`):** Used solely to hook Google Meet's local outgoing camera track, display the optional in-call button/toast overlay, and click Meet's Leave button after the effect finishes (when auto-leave is enabled).
+- **Host permissions (`https://meet.google.com/*`, `https://web.whatsapp.com/*`):** Used solely to hook the local outgoing WebRTC video track during an exit, display the optional in-call button/toast overlay, and click the call's Leave/End button after the effect finishes (when auto-leave is enabled).
 
 ## Contact
 

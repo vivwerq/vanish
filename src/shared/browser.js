@@ -9,7 +9,7 @@
   root.DEFAULT_SETTINGS = Object.freeze({
     preset: "raven",
     durationMs: 3200,
-    holdFinalMs: 520,
+    holdFinalMs: 1000,
     gestureEnabled: false,
     gestureType: "open_palm", // "open_palm" | "peace"
     gestureHoldMs: 1400,

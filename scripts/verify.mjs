@@ -112,6 +112,13 @@ for (const target of ["chrome-brave", "edge", "opera", "firefox"]) {
   if (m.manifest_version !== 3) fail(`${target}: manifest_version !== 3`);
   else ok(`${target}: MV3 valid (v${m.version})`);
 
+  const hosts = m.host_permissions || [];
+  if (hosts.includes("https://meet.google.com/*") && hosts.includes("https://web.whatsapp.com/*")) {
+    ok(`${target}: supports meet.google.com and web.whatsapp.com`);
+  } else {
+    fail(`${target}: missing expected host_permissions (${hosts.join(", ")})`);
+  }
+
   const refs = new Set([
     m.action?.default_popup,
     m.options_ui?.page,
@@ -151,10 +158,9 @@ for (const target of ["chrome-brave", "edge", "opera", "firefox"]) {
   }
 }
 
-console.log("\n5) Release zip integrity checks");
+console.log("\n5) Optional release/ checks");
 if (fs.existsSync(RELEASE)) {
   const zips = fs.readdirSync(RELEASE).filter((f) => f.endsWith(".zip")).sort();
-  if (!zips.length) fail("no release zip files found");
   for (const z of zips) {
     try {
       execFileSync("unzip", ["-tq", path.join(RELEASE, z)], { stdio: "pipe" });
@@ -163,8 +169,42 @@ if (fs.existsSync(RELEASE)) {
       fail(`zip corrupt: release/${z}`);
     }
   }
+  const sumsPath = path.join(RELEASE, "SHA256SUMS");
+  if (fs.existsSync(sumsPath)) {
+    const lines = fs.readFileSync(sumsPath, "utf8").trim().split("\n").filter(Boolean);
+    let badSum = 0;
+    for (const line of lines) {
+      const [expected, name] = line.split(/\s+/);
+      const full = path.join(RELEASE, name);
+      if (!fs.existsSync(full)) { badSum++; continue; }
+      const actual = crypto.createHash("sha256").update(fs.readFileSync(full)).digest("hex");
+      if (actual !== expected) badSum++;
+    }
+    if (badSum === 0) ok(`SHA256SUMS verified (${lines.length} files)`);
+    else fail(`SHA256SUMS had ${badSum} mismatches`);
+  }
 } else {
-  fail("release/ directory missing");
+  ok("release/ not present (unpacked dist-only mode)");
+}
+
+console.log("\n6) Installation portal & workflows checks");
+for (const p of [
+  "site/index.html",
+  "site/styles.css",
+  "site/app.js",
+  "INSTALLATION.md",
+  ".github/workflows/pages.yml",
+  "companion/main.go"
+]) {
+  if (fs.existsSync(path.join(ROOT, p))) ok(`exists: ${p}`);
+  else fail(`missing: ${p}`);
+}
+
+try {
+  execFileSync("node", ["--check", path.join(ROOT, "site", "app.js")], { stdio: "pipe" });
+  ok("syntax: site/app.js");
+} catch (err) {
+  fail(`syntax: site/app.js -> ${err.message}`);
 }
 
 console.log(`\nSummary: ${passed} passed, ${failed} failed.`);
