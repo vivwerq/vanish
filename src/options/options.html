@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VANISH Studio</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img src="../icons/icon32.png" alt="VANISH" class="logo">
+        <span class="wordmark">VANISH</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb">Studio</span>
+      </div>
+      <div class="topbar-right">
+        <span id="saveNote" class="save-indicator">Synced</span>
+        <span id="visionStatus" class="status-pill">Tracking idle</span>
+        <button id="headerPlayBtn" class="btn btn-primary btn-sm" type="button">Play exit</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="stage-pane">
+        <div class="stage-frame">
+          <canvas id="stageCanvas" width="960" height="540"></canvas>
+          <div id="stageOverlay" class="stage-tag">Demo</div>
+          <div id="stageProgress" class="scrubber"><span></span></div>
+        </div>
+
+        <div class="transport">
+          <div class="transport-left">
+            <button id="playBtn" class="btn btn-primary" type="button">Play</button>
+            <button id="resetBtn" class="btn btn-ghost" type="button">Reset</button>
+            <span class="divider"></span>
+            <div class="segmented" role="group" aria-label="Video source">
+              <button id="srcDemoBtn" class="seg active" type="button">Demo</button>
+              <button id="srcCamBtn" class="seg" type="button">Camera</button>
+            </div>
+          </div>
+          <div class="transport-right">
+            <button id="capturePlateBtn" class="btn btn-ghost" type="button">Capture room</button>
+            <button id="soundTestBtn" class="btn btn-ghost" type="button">Preview audio</button>
+            <span id="timecode" class="timecode">0.0 / 3.2s</span>
+          </div>
+        </div>
+
+        <div class="presets-block">
+          <div class="block-label">
+            <span>Presets</span>
+            <span class="mono">6 built-in</span>
+          </div>
+          <div id="presetStrip" class="preset-grid"></div>
+        </div>
+      </section>
+
+      <aside class="inspector">
+        <div class="tabs" role="tablist" aria-label="Inspector sections">
+          <button class="tab active" data-tab="effect" role="tab" aria-selected="true" type="button">Effect</button>
+          <button class="tab" data-tab="trigger" role="tab" aria-selected="false" type="button">Trigger</button>
+          <button class="tab" data-tab="audio" role="tab" aria-selected="false" type="button">Audio</button>
+          <button class="tab" data-tab="companion" role="tab" aria-selected="false" type="button">Companion</button>
+        </div>
+
+        <div class="tab-panels">
+          <section class="tab-panel active" data-panel="effect" role="tabpanel">
+            <div class="group">
+              <div class="field">
+                <div class="field-head">
+                  <label for="durationRange">Duration</label>
+                  <span id="durVal" class="mono">3.2s</span>
+                </div>
+                <input id="durationRange" type="range" min="1800" max="5000" step="100" value="3200">
+              </div>
+
+              <div class="field">
+                <div class="field-head">
+                  <label for="holdFinalRange">Final frame hold</label>
+                  <span id="holdFinalVal" class="mono">0.5s</span>
+                </div>
+                <input id="holdFinalRange" type="range" min="200" max="1500" step="50" value="520">
+                <p class="help">Keeps the last frame on stream so remote participants receive it before disconnecting.</p>
+              </div>
+            </div>
+
+            <div class="group">
+              <label class="row">
+                <div>
+                  <span class="row-title">Subject cutout</span>
+                  <span class="row-sub">Separates person from room using local segmentation</span>
+                </div>
+                <input id="useSegmentation" type="checkbox" class="switch">
+              </label>
+
+              <label class="row">
+                <div>
+                  <span class="row-title">Auto-leave call</span>
+                  <span class="row-sub">Clicks Meet's Leave control once hold ends</span>
+                </div>
+                <input id="autoLeave" type="checkbox" class="switch">
+              </label>
+
+              <label class="row">
+                <div>
+                  <span class="row-title">In-call button</span>
+                  <span class="row-sub">Minimal trigger pill inside Google Meet</span>
+                </div>
+                <input id="showInMeetButton" type="checkbox" class="switch">
+              </label>
+            </div>
+
+            <div class="group">
+              <button id="clearPlateBtn" class="btn btn-outline full" type="button">Clear captured room plate</button>
+              <p class="help">For the cleanest empty-room reveal, step out of frame and click Capture room before a call.</p>
+            </div>
+          </section>
+
+          <section class="tab-panel" data-panel="trigger" role="tabpanel">
+            <div class="group">
+              <label class="row">
+                <div>
+                  <span class="row-title">Hand trigger</span>
+                  <span class="row-sub">Reads your own outgoing camera only</span>
+                </div>
+                <input id="gestureEnabled" type="checkbox" class="switch">
+              </label>
+            </div>
+
+            <div class="group">
+              <div class="field">
+                <div class="field-head">
+                  <span>Gesture</span>
+                </div>
+                <div class="segmented full" role="group" aria-label="Gesture type">
+                  <button id="gestPalmBtn" class="seg active" type="button">Open palm</button>
+                  <button id="gestPeaceBtn" class="seg" type="button">Peace sign</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="field-head">
+                  <label for="gestureHoldRange">Hold duration</label>
+                  <span id="gestureHoldVal" class="mono">1.4s</span>
+                </div>
+                <input id="gestureHoldRange" type="range" min="600" max="3000" step="100" value="1400">
+                <p class="help">Press <kbd>Esc</kbd> during the countdown to cancel.</p>
+              </div>
+            </div>
+
+            <div class="group">
+              <div class="kv">
+                <span>Keyboard shortcut</span>
+                <kbd>Alt+Shift+V</kbd>
+              </div>
+              <p class="help">Remap anytime in your browser's extension shortcuts page.</p>
+            </div>
+          </section>
+
+          <section class="tab-panel" data-panel="audio" role="tabpanel">
+            <div class="group">
+              <label class="row">
+                <div>
+                  <span class="row-title">Local preview</span>
+                  <span class="row-sub">Plays synthesized cue in your speakers</span>
+                </div>
+                <input id="localSfx" type="checkbox" class="switch">
+              </label>
+
+              <label class="row">
+                <div>
+                  <span class="row-title">Mix into outgoing mic</span>
+                  <span class="row-sub">Sends sound effect to other Meet callers</span>
+                </div>
+                <input id="outgoingSfx" type="checkbox" class="switch">
+              </label>
+
+              <label class="row">
+                <div>
+                  <span class="row-title">Mute mic during exit</span>
+                  <span class="row-sub">Prevents speech bleed while effect plays</span>
+                </div>
+                <input id="autoMuteMic" type="checkbox" class="switch">
+              </label>
+            </div>
+
+            <div class="group">
+              <div class="field">
+                <div class="field-head">
+                  <label for="sfxVolume">Output gain</label>
+                  <span id="volVal" class="mono">72%</span>
+                </div>
+                <input id="sfxVolume" type="range" min="0.1" max="1" step="0.02" value="0.72">
+              </div>
+              <button id="audioPanelTestBtn" class="btn btn-outline full" type="button">Play preset audio</button>
+            </div>
+          </section>
+
+          <section class="tab-panel" data-panel="companion" role="tabpanel">
+            <div class="group">
+              <div class="kv">
+                <span>Native companion</span>
+                <span id="companionBadge" class="status-pill">Not connected</span>
+              </div>
+              <p class="help">
+                Optional lightweight Go helper communicating via Native Messaging (<span class="mono">com.vanish.companion</span>).
+                VANISH core works completely without it.
+              </p>
+              <button id="checkCompanionBtn" class="btn btn-outline full" type="button">Check connection</button>
+              <p id="companionDetail" class="help"></p>
+            </div>
+
+            <div class="group">
+              <div class="kv"><span>Distribution</span><span class="mono">GitHub Releases</span></div>
+              <div class="kv"><span>Cost</span><span class="mono">Free · Zero accounts</span></div>
+              <div class="kv"><span>Background daemon</span><span class="mono">None (on-demand)</span></div>
+              <p class="help">
+                Native installers never override browser extension policies. Manual Developer Mode is used for Chrome/Brave on Windows and macOS; Mozilla-signed <span class="mono">.xpi</span> supports Firefox self-distribution.
+              </p>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="../shared/browser.js"></script>
+  <script src="../shared/presets.js"></script>
+  <script src="../engine/sprites.js"></script>
+  <script src="../engine/audio.js"></script>
+  <script src="../engine/segmentation.js"></script>
+  <script src="../engine/vfx-engine.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

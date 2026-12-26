@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VANISH Studio &amp; Preview Sandbox</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <img src="../icons/icon48.png" alt="VANISH" class="logo">
+        <div>
+          <h1>VANISH <span>STUDIO</span></h1>
+          <p>Test every exit preset, capture an empty room, and tune gesture &amp; sound — 100% locally.</p>
+        </div>
+      </div>
+      <div id="visionStatus" class="status-pill">AI Vision: idle</div>
+    </header>
+
+    <main class="layout">
+      <section class="stage-col">
+        <div class="stage-wrap">
+          <canvas id="stageCanvas" width="960" height="540"></canvas>
+          <div id="stageOverlay" class="stage-overlay">DEMO ACTOR</div>
+          <div id="stageProgress" class="progress-bar"><span></span></div>
+        </div>
+
+        <div class="stage-actions">
+          <button id="playBtn" class="btn primary" type="button">▶ Play Exit Effect</button>
+          <button id="resetBtn" class="btn" type="button">↺ Reset</button>
+          <button id="camToggleBtn" class="btn" type="button">Enable Real Webcam</button>
+          <button id="capturePlateBtn" class="btn" type="button">Capture Empty Room</button>
+          <button id="soundTestBtn" class="btn" type="button">♪ Test Sound</button>
+        </div>
+
+        <div class="preset-strip" id="presetStrip"></div>
+      </section>
+
+      <aside class="controls-col">
+        <div class="card">
+          <h2>Exit Choreography</h2>
+
+          <label class="field">
+            <span>Effect duration <strong id="durVal">3.2s</strong></span>
+            <input id="durationRange" type="range" min="1800" max="5000" step="100" value="3200">
+          </label>
+
+          <label class="field">
+            <span>Final hold (WebRTC delivery) <strong id="holdFinalVal">0.5s</strong></span>
+            <input id="holdFinalRange" type="range" min="200" max="1500" step="50" value="520">
+          </label>
+
+          <label class="toggle">
+            <div>
+              <b>Auto-leave Meet after effect</b>
+              <small>Clicks Meet's Leave button (multi-locale)</small>
+            </div>
+            <input id="autoLeave" type="checkbox" class="switch">
+          </label>
+
+          <label class="toggle">
+            <div>
+              <b>Show in-Meet floating pill</b>
+              <small>Quick button next to Meet call controls</small>
+            </div>
+            <input id="showInMeetButton" type="checkbox" class="switch">
+          </label>
+
+          <label class="toggle">
+            <div>
+              <b>AI selfie person dissolve</b>
+              <small>Separates you from room with local MediaPipe</small>
+            </div>
+            <input id="useSegmentation" type="checkbox" class="switch">
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>Hands-Free Gesture</h2>
+
+          <label class="toggle">
+            <div>
+              <b>Enable gesture trigger</b>
+              <small>Runs locally on your own camera only</small>
+            </div>
+            <input id="gestureEnabled" type="checkbox" class="switch">
+          </label>
+
+          <label class="field">
+            <span>Trigger gesture</span>
+            <select id="gestureType">
+              <option value="open_palm">Open palm (all fingers raised)</option>
+              <option value="peace">Peace sign (V gesture)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Hold-to-confirm timer <strong id="gestureHoldVal">1.4s</strong></span>
+            <input id="gestureHoldRange" type="range" min="600" max="3000" step="100" value="1400">
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>Audio &amp; Privacy</h2>
+
+          <label class="toggle">
+            <div>
+              <b>Local SFX preview</b>
+              <small>Hear the cinematic sound effect locally</small>
+            </div>
+            <input id="localSfx" type="checkbox" class="switch">
+          </label>
+
+          <label class="toggle">
+            <div>
+              <b>Mix SFX into outgoing call audio</b>
+              <small>Sends sound through your mic track in Meet</small>
+            </div>
+            <input id="outgoingSfx" type="checkbox" class="switch">
+          </label>
+
+          <label class="toggle">
+            <div>
+              <b>Auto-mute mic during exit</b>
+              <small>Silences voice while outgoing SFX plays</small>
+            </div>
+            <input id="autoMuteMic" type="checkbox" class="switch">
+          </label>
+
+          <label class="field">
+            <span>SFX volume <strong id="volVal">72%</strong></span>
+            <input id="sfxVolume" type="range" min="0.1" max="1" step="0.02" value="0.72">
+          </label>
+
+          <p class="privacy-note">
+            All video, audio, hand detection, and silhouette segmentation execute strictly on your device using bundled files. Zero network calls are made during meetings.
+          </p>
+        </div>
+
+        <div id="saveNote" class="save-note">Changes save automatically across browser tabs.</div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="../shared/browser.js"></script>
+  <script src="../shared/presets.js"></script>
+  <script src="../engine/sprites.js"></script>
+  <script src="../engine/audio.js"></script>
+  <script src="../engine/segmentation.js"></script>
+  <script src="../engine/vfx-engine.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "vanish-extension",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Cinematic, 100% local outgoing-camera exits for Google Meet (Chrome, Brave, Edge, Firefox, Opera, Safari).",
+  "type": "module",
+  "scripts": {
+    "assets": "python3 scripts/generate_assets.py",
+    "vendor": "node scripts/vendor-mediapipe.mjs",
+    "build": "node scripts/build.mjs --lite",
+    "verify": "node scripts/verify.mjs"
+  },
+  "license": "MIT"
+}

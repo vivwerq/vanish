@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VANISH</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="panel">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon32.png" alt="VANISH" class="logo">
+        <span class="wordmark">VANISH</span>
+        <span class="version">0.2.0</span>
+      </div>
+      <span id="camBadge" class="status-tag">Checking</span>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <span>Preset</span>
+        <span id="presetDuration" class="mono">3.2s</span>
+      </div>
+      <div id="presetGrid" class="preset-grid" role="radiogroup" aria-label="Exit presets"></div>
+      <p id="presetDesc" class="preset-desc"></p>
+    </section>
+
+    <section class="section actions">
+      <button id="vanishBtn" class="btn-primary" type="button">
+        <span>Trigger exit</span>
+        <kbd>Alt+Shift+V</kbd>
+      </button>
+      <div class="action-row">
+        <button id="plateBtn" class="btn-secondary" type="button" title="Step out of frame and capture an empty background">
+          Capture room
+        </button>
+        <button id="studioBtn" class="btn-secondary" type="button">
+          Open studio
+        </button>
+      </div>
+      <div id="status" class="status-line" role="status">Checking active Google Meet tab…</div>
+    </section>
+
+    <section class="controls">
+      <label class="row">
+        <div>
+          <span class="row-title">Hand trigger</span>
+          <span id="gestureSub" class="row-sub">Hold open palm for 1.4s</span>
+        </div>
+        <input id="gestureToggle" type="checkbox" class="switch">
+      </label>
+
+      <label class="row">
+        <div>
+          <span class="row-title">Auto-leave call</span>
+          <span class="row-sub">Exit Meet after final frame hold</span>
+        </div>
+        <input id="autoLeaveToggle" type="checkbox" class="switch">
+      </label>
+
+      <label class="row">
+        <div>
+          <span class="row-title">Local sound</span>
+          <span class="row-sub">Synthesized audio cue on trigger</span>
+        </div>
+        <input id="sfxToggle" type="checkbox" class="switch">
+      </label>
+    </section>
+
+    <footer class="footer">
+      <span>Local processing only</span>
+      <span class="sep">·</span>
+      <span>No account required</span>
+    </footer>
+  </main>
+
+  <script src="../shared/browser.js"></script>
+  <script src="../shared/presets.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
