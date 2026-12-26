@@ -50,11 +50,14 @@
         "engine/sprites.js",
         "engine/audio.js",
         "engine/segmentation.js",
+        "engine/overlays.js",
+        "engine/webgl-fx.js",
         "engine/vfx-engine.js",
         "main.js"
       ],
       "run_at": "document_start",
-      "world": "MAIN"
+      "world": "MAIN",
+      "all_frames": true
     },
     {
       "matches": [
@@ -67,6 +70,8 @@
         "shared/presets.js",
         "engine/sprites.js",
         "engine/segmentation.js",
+        "engine/overlays.js",
+        "engine/webgl-fx.js",
         "engine/vfx-engine.js",
         "shared/mini-preview.js",
         "content.js"
@@ -79,6 +84,7 @@
       "resources": [
         "vision/vision.html",
         "vision/vision.js",
+        "assets/overlays/*.webm",
         "vendor/mediapipe/*.mjs",
         "vendor/mediapipe/wasm/*",
         "vendor/mediapipe/models/*"

@@ -61,8 +61,27 @@
     let subjectLayer = makeLayer(width, height);
     let maskScaled = makeLayer(width, height);
     let fxLayer = makeLayer(width, height);
+    let ambientRGB = [0.22, 0.24, 0.28];
+
+    // Prefer hardware-accelerated WebGL2 GLSL shader + GPU particle pass when available.
+    const glFx = (!options.disableWebGL && ns.webglFx?.createWebGLRenderer)
+      ? ns.webglFx.createWebGLRenderer(width, height)
+      : null;
 
     let session = null;
+
+    function sampleAmbient(srcCanvas) {
+      const tiny = makeLayer(16, 9);
+      tiny.ctx.drawImage(srcCanvas, 0, 0, 16, 9);
+      try {
+        const d = tiny.ctx.getImageData(0, 0, 16, 9).data;
+        let r = 0, g = 0, b = 0, n = d.length / 4;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+        return [r / (n * 255), g / (n * 255), b / (n * 255)];
+      } catch (_) {
+        return [0.22, 0.24, 0.28];
+      }
+    }
 
     function ensureSize(w, h) {
       if (w === width && h === height) return;
@@ -276,6 +295,7 @@
 
       bgLayer.ctx.clearRect(0, 0, w, h);
       drawCover(bgLayer.ctx, source, w, h);
+      ambientRGB = sampleAmbient(bgLayer.c);
 
       const particles = buildParticles(preset.id, bgLayer.c, w, h);
 
@@ -283,6 +303,7 @@
         presetId: preset.id,
         startedAt: performance.now(),
         durationMs: dur,
+        renderer: glFx ? "webgl2" : "canvas2d",
         maskMode: segmenter.hasCleanPlate() ? "clean-plate" : (segmenter.hasFreshMLMask() ? "ml" : "pixel-dissolve"),
         particles,
         endedEmitted: false,
@@ -291,6 +312,7 @@
       return {
         presetId: preset.id,
         durationMs: dur,
+        renderer: session.renderer,
         maskMode: session.maskMode
       };
     }
@@ -299,8 +321,68 @@
     function isActive() { return Boolean(session); }
     function getState() {
       return session
-        ? { active: true, presetId: session.presetId, progress: session.lastProgress, maskMode: session.maskMode }
-        : { active: false, progress: 0 };
+        ? { active: true, presetId: session.presetId, progress: session.lastProgress, maskMode: session.maskMode, renderer: session.renderer }
+        : { active: false, progress: 0, renderer: glFx ? "webgl2" : "canvas2d" };
+    }
+
+    function renderRavenForeground(ctx, w, h, p, elapsedSec) {
+      const { smokes, ravens, feathers } = session.particles;
+      for (const sm of smokes) {
+        const t = clamp01((p - sm.delay) / 0.78);
+        if (t <= 0 || t >= 1) continue;
+        const size = lerp(sm.startSize, sm.endSize, easeOutCubic(t));
+        const alpha = Math.sin(t * Math.PI) * sm.peak * 0.75;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(sm.x + sm.vx * t * 1.3, sm.y + sm.vy * t * 1.3);
+        ctx.rotate(sm.rot + sm.rotSpd * t);
+        ctx.drawImage(sprites.darkSmoke, -size * 0.5, -size * 0.5, size, size);
+        ctx.restore();
+      }
+      const frames = sprites.ravenFrames;
+      for (const r of ravens) {
+        const localT = clamp01((p - r.delay) / (1.0 - r.delay));
+        if (localT <= 0) continue;
+        const dt = localT * (session.durationMs / 1000) * 0.85;
+        const x = r.x + r.vx * dt + Math.sin(dt * 3.1 + r.flapOffset) * 26;
+        const y = r.y + r.vy * dt + Math.cos(dt * 2.4 + r.flapOffset) * 16;
+        const size = r.startSize * (1 + easeInCubic(localT) * r.depthGrow);
+        const alpha = smoothstep(0.0, 0.08, localT) * (1 - smoothstep(0.76, 1.0, localT));
+        if (alpha <= 0.02) continue;
+        const fi = Math.floor((elapsedSec * r.flapSpeed + r.flapOffset) % frames.length);
+        const angle = Math.atan2(r.vy, r.vx) + Math.PI * 0.5 + Math.sin(dt * 2) * r.bank;
+        if (r.isHero && localT > 0.12) {
+          for (let g = 2; g >= 1; g--) {
+            ctx.save();
+            ctx.globalAlpha = alpha * (g === 1 ? 0.28 : 0.14);
+            ctx.translate(x - r.vx * g * 0.032, y - r.vy * g * 0.032);
+            ctx.rotate(angle);
+            ctx.drawImage(frames[fi], -size * 0.5, -size * 0.5, size, size);
+            ctx.restore();
+          }
+        }
+        ctx.save();
+        ctx.globalAlpha = alpha * (r.isHero ? 0.98 : 0.90);
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.drawImage(frames[fi], -size * 0.5, -size * 0.5, size, size);
+        ctx.restore();
+      }
+      for (const f of feathers) {
+        const t = clamp01((p - f.delay) / 0.88);
+        if (t <= 0) continue;
+        const dt = t * 2.2;
+        const x = f.x + f.vx * dt + Math.sin(dt * f.swayFreq + f.phase) * f.swayAmp;
+        const y = f.y + f.vy * dt + dt * dt * 110;
+        const alpha = smoothstep(0.0, 0.08, t) * (1 - smoothstep(0.74, 1.0, t)) * f.alpha;
+        if (alpha <= 0.01) continue;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(f.rot + f.rotSpd * dt);
+        ctx.drawImage(sprites.feather, -f.size * 0.5, -f.size * 0.18, f.size, f.size * 0.36);
+        ctx.restore();
+      }
     }
 
     function drawEndingPlate(ctx, w, h, darkness) {
@@ -831,14 +913,54 @@
       const p = clamp01(elapsedMs / session.durationMs);
       session.lastProgress = p;
 
-      switch (session.presetId) {
-        case "raven": renderRaven(ctx, source, w, h, p, elapsedSec); break;
-        case "ash": renderAsh(ctx, source, w, h, p); break;
-        case "portal": renderPortal(ctx, source, w, h, p, elapsedSec); break;
-        case "smoke": renderSmoke(ctx, source, w, h, p); break;
-        case "crt": renderCRT(ctx, source, w, h, p); break;
-        case "noir": renderNoir(ctx, source, w, h, p); break;
-        default: renderRaven(ctx, source, w, h, p, elapsedSec); break;
+      if (glFx) {
+        fxLayer.ctx.clearRect(0, 0, w, h);
+        drawCover(fxLayer.ctx, source, w, h);
+        let maskCanvas = null;
+        if (segmenter.hasCleanPlate() || segmenter.hasFreshMLMask()) {
+          maskCanvas = segmenter.computeMask(source, true).mask;
+        }
+        const glOut = glFx.renderFrame({
+          presetId: session.presetId,
+          progress: p,
+          elapsedSec,
+          w,
+          h,
+          liveCanvas: fxLayer.c,
+          plateCanvas: segmenter.hasCleanPlate() ? segmenter.getCleanPlateCanvas() : null,
+          maskCanvas,
+          ambientRGB
+        });
+        ctx.drawImage(glOut, 0, 0, w, h);
+
+        // Optional bundled VP9-alpha .webm overlay (drops right in when present)
+        const drewOverlay = ns.overlays?.drawAt?.(ctx, session.presetId, p, w, h) || false;
+        if (!drewOverlay && session.presetId === "raven") {
+          renderRavenForeground(ctx, w, h, p, elapsedSec);
+        }
+        if (session.presetId === "noir" && p > 0.72) {
+          const ta = smoothstep(0.72, 0.86, p);
+          const flicker = 0.94 + Math.random() * 0.06;
+          ctx.save();
+          ctx.globalAlpha = ta * flicker;
+          ctx.fillStyle = "#fafafa";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `600 ${Math.max(26, Math.round(Math.min(w, h) * 0.088))}px Georgia, "Times New Roman", serif`;
+          ctx.fillText("FIN.", w * 0.5, h * 0.5);
+          ctx.restore();
+        }
+      } else {
+        switch (session.presetId) {
+          case "raven": renderRaven(ctx, source, w, h, p, elapsedSec); break;
+          case "ash": renderAsh(ctx, source, w, h, p); break;
+          case "portal": renderPortal(ctx, source, w, h, p, elapsedSec); break;
+          case "smoke": renderSmoke(ctx, source, w, h, p); break;
+          case "crt": renderCRT(ctx, source, w, h, p); break;
+          case "noir": renderNoir(ctx, source, w, h, p); break;
+          default: renderRaven(ctx, source, w, h, p, elapsedSec); break;
+        }
+        ns.overlays?.drawAt?.(ctx, session.presetId, p, w, h);
       }
 
       let endedNow = false;
@@ -846,10 +968,10 @@
         session.endedEmitted = true;
         endedNow = true;
       }
-      return { active: true, progress: p, endedNow, presetId: session.presetId };
+      return { active: true, progress: p, endedNow, presetId: session.presetId, renderer: session.renderer };
     }
 
-    return { segmenter, start, reset, render, isActive, getState };
+    return { segmenter, start, reset, render, isActive, getState, hasWebGL: Boolean(glFx) };
   }
 
   ns.vfxEngine = { createEngine };

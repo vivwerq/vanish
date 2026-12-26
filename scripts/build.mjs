@@ -121,8 +121,21 @@ function formatSize(filePath) {
     : `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-function bundleClassicScripts(srcDir, relFiles, destPath, banner) {
-  const parts = [`/* ${banner} — concatenated readable classic scripts (atomic load) */`, "(() => {"];
+function detectAvailableOverlays() {
+  const dir = path.join(SRC, "assets", "overlays");
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter((f) => f.endsWith(".webm"))
+    .map((f) => path.basename(f, ".webm"))
+    .sort();
+}
+
+function bundleClassicScripts(srcDir, relFiles, destPath, banner, overlays = []) {
+  const parts = [
+    `/* ${banner} — concatenated readable classic scripts (atomic load) */`,
+    "(() => {",
+    `globalThis.__VANISH_AVAILABLE_OVERLAYS__ = ${JSON.stringify(overlays)};`
+  ];
   for (const rel of relFiles) {
     const code = fs.readFileSync(path.join(srcDir, rel), "utf8");
     parts.push(`\n/* --- ${rel} --- */\n${code}\n`);
@@ -147,6 +160,7 @@ function buildTarget(target, lite = false) {
   });
 
   const manifest = buildManifest(target, lite);
+  const overlays = detectAvailableOverlays();
   // Bundle MAIN-world and isolated-world content scripts into single atomic files
   // so document_start injection never suffers missing-module races on strict sites (e.g. WhatsApp Web).
   if (Array.isArray(manifest.content_scripts)) {
@@ -155,7 +169,8 @@ function buildTarget(target, lite = false) {
         SRC,
         manifest.content_scripts[0].js,
         path.join(outDir, "main.bundle.js"),
-        "VANISH MAIN world bundle"
+        "VANISH MAIN world bundle",
+        overlays
       );
       manifest.content_scripts[0].js = ["main.bundle.js"];
     }
@@ -164,7 +179,8 @@ function buildTarget(target, lite = false) {
         SRC,
         manifest.content_scripts[1].js,
         path.join(outDir, "content.bundle.js"),
-        "VANISH isolated content bundle"
+        "VANISH isolated content bundle",
+        overlays
       );
       manifest.content_scripts[1].js = ["content.bundle.js"];
     }
